@@ -100,3 +100,10 @@ AfetNet/
 │   └── wwwroot/
 └── AfetNet.sln
 ```
+
+## Proje bağlantıları
+
+- **GitHub reposu:** https://github.com/iremkoyuncu/AfetNet
+- **Trello panosu:** https://trello.com/b/CFwq8zqY/afetnet-vtys-projesi
+
+Hazırlayan: İrem Koyuncu
