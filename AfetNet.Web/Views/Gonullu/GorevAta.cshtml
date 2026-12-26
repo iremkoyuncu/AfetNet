@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Görev Ata";
+    var alanlar = ViewBag.Alanlar as SorguSonucu;
+    var turler = new[]
+    {
+        ("DAGITIM", "Yardım dağıtımı", "Genel gönüllü"),
+        ("LOJISTIK", "Lojistik / taşıma", "Şoför (yoksa genel)"),
+        ("YEMEK", "Yemek", "Aşçı (yoksa genel)"),
+        ("SAGLIK", "Sağlık", "Sadece sağlıkçı"),
+        ("ARAMA_KURTARMA", "Arama kurtarma", "Sadece arama-kurtarma"),
+        ("PSIKOSOSYAL", "Psikososyal destek", "Sadece psikolog"),
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h4 class="fw-bold mb-1">Gönüllüye Görev Ata</h4>
+        <div class="text-muted small mb-3">
+            <strong>sp_gonullu_gorev_ata</strong>, görevin gerektirdiği uzmanlıktaki aktif gönüllüler arasından
+            o an <em>en az görevi olanı</em> seçer. Sağlık görevine şoför atanmaz.
+        </div>
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="GorevAta" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Toplanma alanı</label>
+                        @if (alanlar?.Basarili == true)
+                        {
+                            <select name="alanId" class="form-select" required>
+                                @foreach (var a in alanlar.Satirlar)
+                                {
+                                    <option value="@a[0]">@a[1]</option>
+                                }
+                            </select>
+                        }
+                        else if (alanlar != null)
+                        {
+                            <partial name="_Tablo" model="alanlar" />
+                        }
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Görev türü</label>
+                        @foreach (var (kod, ad, kim) in turler)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="gorevTuru" id="t_@kod" value="@kod" @(kod == "DAGITIM" ? "checked" : "") />
+                                <label class="form-check-label" for="t_@kod">@ad <span class="text-muted small">— @kim</span></label>
+                            </div>
+                        }
+                    </div>
+                    <button class="btn btn-danger"><i class="bi bi-person-gear me-1"></i>Görev ata</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

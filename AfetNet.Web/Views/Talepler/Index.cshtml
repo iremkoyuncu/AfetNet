@@ -1,0 +1,91 @@
+@model SorguSonucu
+@{
+    ViewData["Title"] = "Acil Talepler";
+    var kategoriler = ViewBag.Kategoriler as SorguSonucu;
+    var secili = ViewBag.SeciliKategori as string;
+    var gosterilecek = new[] { "aciliyet_skoru", "il_adi", "ilce_adi", "alan_adi", "urun_adi", "kategori_adi",
+                               "eksik_miktar", "birim", "durum", "bekleme_saat", "ozel_durum" };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Acil Talepler</h4>
+        <div class="text-muted small">
+            Karşılanmamış talepler <strong>fn_aciliyet_skoru</strong> ile puanlanıp sıralanır
+            (kategori 40 + yaş 20 + özel durum 20 + bekleme 20 = 100).
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Yeni" class="btn btn-outline-secondary"><i class="bi bi-plus-lg me-1"></i>Yeni talep</a>
+        <form asp-action="TopluEslestir" method="post" class="d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text">En acil</span>
+                <input type="number" name="adet" value="20" min="1" max="500" class="form-control" style="width:80px" />
+                <button class="btn btn-danger"><i class="bi bi-lightning-charge me-1"></i>talebi eşleştir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-sm @(secili == null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+    @if (kategoriler?.Basarili == true)
+    {
+        foreach (var k in kategoriler.Satirlar)
+        {
+            var ad = k[0]?.ToString();
+            <a asp-action="Index" asp-route-kategori="@ad" class="btn btn-sm @(secili == ad ? "btn-dark" : "btn-outline-dark")">@ad</a>
+        }
+    }
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-exclamation-octagon text-danger me-1"></i>İlk 100 talep <span class="text-muted fw-normal small">· v_acil_bekleyen_talepler</span></span>
+        <span class="text-muted small fw-normal">Eşleştir → sp_talep_eslestir (transaction, FEFO)</span>
+    </div>
+    <div class="card-body p-2">
+        @if (!Model.Basarili || Model.Satirlar.Count == 0)
+        {
+            ViewData["Bos"] = "Bekleyen talep yok. 🎉";
+            <partial name="_Tablo" model="Model" view-data="ViewData" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 an-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            @foreach (var k in gosterilecek) { <th>@Gorunum.Baslik(k)</th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Satirlar.Count; i++)
+                        {
+                            var id = Model.Deger(i, "talep_id");
+                            <tr>
+                                <td class="text-muted">@id</td>
+                                @foreach (var k in gosterilecek)
+                                {
+                                    var v = Model.Deger(i, k);
+                                    var renk = Gorunum.RozetRengi(k, v);
+                                    <td>
+                                        @if (renk != null) { <span class="badge text-bg-@renk @(k == "aciliyet_skoru" ? "fs-6" : "")">@Gorunum.Yazi(v)</span> }
+                                        else { @Gorunum.Yazi(v) }
+                                    </td>
+                                }
+                                <td class="text-end">
+                                    <form asp-action="Eslestir" asp-route-id="@id" method="post" class="m-0">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-arrow-left-right me-1"></i>Eşleştir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

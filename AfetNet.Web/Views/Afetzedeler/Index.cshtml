@@ -1,0 +1,46 @@
+@model SorguSonucu
+@{
+    ViewData["Title"] = "Afetzedeler";
+    var maskeli = ViewBag.Maskeli is true;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Afetzedeler</h4>
+        <div class="text-muted small">Son kayıtlar (en fazla 200)</div>
+    </div>
+    <div class="d-flex gap-2">
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input name="ara" value="@ViewBag.Ara" class="form-control"
+                   placeholder="@(maskeli ? "No veya alan adı" : "Ad, soyad, TC veya alan")" />
+            <button class="btn btn-outline-dark"><i class="bi bi-search"></i></button>
+        </form>
+        <a asp-action="Ekle" class="btn btn-danger text-nowrap"><i class="bi bi-person-plus me-1"></i>Yeni kayıt</a>
+    </div>
+</div>
+
+@if (maskeli)
+{
+    <div class="alert alert-warning d-flex gap-2">
+        <i class="bi bi-incognito fs-5"></i>
+        <div>
+            <strong>Maskeli görünüm.</strong> Veritabanı bu kullanıcıya <code>afetzede</code> tablosunun kişisel
+            kolonlarını göstermiyor, bu yüzden veriler <code>v_afetzede_maskeli</code> üzerinden geliyor.
+            <div class="small text-body-secondary mt-1">MySQL'in cevabı: @ViewBag.YetkiMesaji</div>
+        </div>
+    </div>
+}
+else if (Model.Basarili)
+{
+    <div class="alert alert-danger d-flex gap-2 py-2">
+        <i class="bi bi-eye fs-5"></i>
+        <div><strong>Açık görünüm.</strong> Bu kullanıcının ham tabloya erişim yetkisi var; TC ve telefon açık görünüyor.</div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body p-2">
+        @{ ViewData["Bos"] = "Aramaya uyan kayıt yok."; }
+        <partial name="_Tablo" model="Model" view-data="ViewData" />
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model GonulluModel
+@{
+    ViewData["Title"] = "Görevlerim";
+    var t = Model.Teslimatlar;
+    var kolonlar = new[] { "durum", "alan_adi", "adres", "urun_adi", "miktar", "birim", "alici", "teslimat_tarihi" };
+}
+
+<h4 class="fw-bold mb-0">Görevlerim</h4>
+<div class="text-muted small mb-4">
+    Bu sayfadaki kayıtlar <strong>satır bazlı yetki</strong> ile gelir: <code>v_teslimatlarim</code> ve
+    <code>v_gorevlerim</code>, MySQL'e kim bağlandıysa (<code>USER()</code>) sadece onun kayıtlarını döndürür.
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-truck me-1 text-success"></i>Teslimatlarım</div>
+    <div class="card-body p-2">
+        @if (!t.Basarili || t.Satirlar.Count == 0)
+        {
+            ViewData["Bos"] = "Size atanmış teslimat yok.";
+            <partial name="_Tablo" model="t" view-data="ViewData" />
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 an-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            @foreach (var k in kolonlar) { <th>@Gorunum.Baslik(k)</th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < t.Satirlar.Count; i++)
+                        {
+                            var id = t.Deger(i, "teslimat_id");
+                            <tr>
+                                <td class="text-muted">@id</td>
+                                @foreach (var k in kolonlar)
+                                {
+                                    var v = t.Deger(i, k);
+                                    var renk = Gorunum.RozetRengi(k, v);
+                                    <td>@if (renk != null) { <span class="badge text-bg-@renk">@Gorunum.Yazi(v)</span> } else { @Gorunum.Yazi(v) }</td>
+                                }
+                                <td class="text-end">
+                                    @if (t.Deger(i, "durum")?.ToString() == "YOLDA")
+                                    {
+                                        <form asp-action="Tamamla" asp-route-id="@id" method="post" class="m-0">
+                                            <button class="btn btn-sm btn-success"><i class="bi bi-check2-circle me-1"></i>Teslim edildi</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><i class="bi bi-clipboard-check me-1 text-primary"></i>Görevlerim</div>
+    <div class="card-body p-2">
+        @{ ViewData["Bos"] = "Size atanmış görev yok."; }
+        <partial name="_Tablo" model="Model.Gorevler" view-data="ViewData" />
+    </div>
+</div>

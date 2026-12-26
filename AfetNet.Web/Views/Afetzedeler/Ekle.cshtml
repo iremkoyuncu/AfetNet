@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Afetzede Kaydı";
+    var alanlar = ViewBag.Alanlar as SorguSonucu;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h4 class="fw-bold mb-1">Yeni Afetzede Kaydı</h4>
+        <div class="text-muted small mb-3">
+            Kayıt <strong>sp_afetzede_kaydet</strong> ile yapılır: seçilen alan doluysa kişi otomatik olarak
+            aynı ilçedeki en boş alana yönlendirilir. Kapasite ayrıca trigger ile korunur.
+        </div>
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Ekle" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">TC kimlik no</label>
+                            <input name="tc" class="form-control" maxlength="11" pattern="[1-9][0-9]{10}" required
+                                   title="11 haneli, 0 ile başlamayan" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Telefon <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                            <input name="telefon" class="form-control" maxlength="11" pattern="0[0-9]{10}" placeholder="05xxxxxxxxx" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ad</label>
+                            <input name="ad" class="form-control" maxlength="50" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Soyad</label>
+                            <input name="soyad" class="form-control" maxlength="50" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Doğum tarihi</label>
+                            <input name="dogum" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Cinsiyet</label>
+                            <select name="cinsiyet" class="form-select">
+                                <option value="K">Kadın</option>
+                                <option value="E">Erkek</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Özel durum</label>
+                            <select name="ozelDurum" class="form-select">
+                                <option value="YOK">Yok</option>
+                                <option value="HAMILE">Hamile</option>
+                                <option value="KRONIK_HASTA">Kronik hasta</option>
+                                <option value="YARALI">Yaralı</option>
+                                <option value="ENGELLI">Engelli</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Toplanma alanı</label>
+                            @if (alanlar?.Basarili == true)
+                            {
+                                <select name="alanId" class="form-select" required>
+                                    @foreach (var a in alanlar.Satirlar)
+                                    {
+                                        var durum = a[3]?.ToString();
+                                        <option value="@a[0]">@a[1] — %@Gorunum.Yazi(a[2]) @(durum == "DOLU" ? "(DOLU)" : "")</option>
+                                    }
+                                </select>
+                                <div class="form-text">Dolu bir alan seçerek otomatik yönlendirmeyi deneyebilirsiniz.</div>
+                            }
+                            else if (alanlar != null)
+                            {
+                                <partial name="_Tablo" model="alanlar" />
+                            }
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-danger"><i class="bi bi-person-check me-1"></i>Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

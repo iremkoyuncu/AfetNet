@@ -1,0 +1,34 @@
+@model RaporlarModel
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h4 class="fw-bold mb-0">Raporlar</h4>
+<div class="text-muted small mb-4">Toplu istatistikler. Kişisel veri içermez; bağışçı bilgileri maskelidir.</div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-map me-1 text-primary"></i>İlçe özeti <span class="text-muted fw-normal small">· v_ilce_ozet</span></div>
+            <div class="card-body p-2"><partial name="_Tablo" model="Model.Ilceler" /></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-box-seam me-1 text-success"></i>Ürün bazında stok <span class="text-muted fw-normal small">· v_stok_durumu</span></div>
+            <div class="card-body p-2"><partial name="_Tablo" model="Model.Stok" /></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-award me-1 text-warning"></i>En aktif gönüllüler <span class="text-muted fw-normal small">· v_gonullu_performans</span></div>
+            <div class="card-body p-2"><partial name="_Tablo" model="Model.Gonulluler" /></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-heart me-1 text-danger"></i>En çok bağış yapanlar <span class="text-muted fw-normal small">· v_bagisci_maskeli</span></div>
+            <div class="card-body p-2"><partial name="_Tablo" model="Model.Bagiscilar" /></div>
+        </div>
+    </div>
+</div>

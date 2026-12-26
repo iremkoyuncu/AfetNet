@@ -1,0 +1,73 @@
+@model PanelModel
+@{
+    ViewData["Title"] = "Panel";
+    var o = Model.Ozet;
+    object? Ozet(string k) => o.Basarili && o.Satirlar.Count > 0 ? o.Deger(0, k) : null;
+    var kartlar = new[]
+    {
+        ("Barınan afetzede",       Ozet("afetzede"),        "people-fill",          "danger"),
+        ("Aktif toplanma alanı",   Ozet("aktif_alan"),      "geo-alt-fill",         "primary"),
+        ("Dolu / kritik alan",     Ozet("kritik_alan"),     "exclamation-triangle", "warning"),
+        ("Bekleyen ürün (birim)",  Ozet("bekleyen_miktar"), "box-seam",             "success"),
+    };
+}
+
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Durum Paneli</h4>
+        <div class="text-muted small">Toplanma alanları, stok ve ilçe bazında anlık görünüm</div>
+    </div>
+    @if (ViewBag.Rol is "yonetici" or "saha")
+    {
+        <a asp-controller="Talepler" asp-action="Index" class="btn btn-danger"><i class="bi bi-lightning-charge me-1"></i>Acil talepleri eşleştir</a>
+    }
+</div>
+
+@if (!o.Basarili)
+{
+    <partial name="_Tablo" model="o" />
+}
+else
+{
+    <div class="row g-3 mb-4">
+        @foreach (var (etiket, deger, ikon, renk) in kartlar)
+        {
+            <div class="col-6 col-xl-3">
+                <div class="card kpi d-flex flex-row align-items-center gap-3">
+                    <div class="ikon bg-@renk-subtle text-@renk"><i class="bi bi-@ikon"></i></div>
+                    <div>
+                        <div class="deger">@Gorunum.Yazi(deger is decimal d ? (long)d : deger)</div>
+                        <div class="etiket">@etiket</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-geo-alt me-1 text-danger"></i>En dolu toplanma alanları <span class="text-muted fw-normal small">· v_alan_doluluk</span></div>
+            <div class="card-body p-2">
+                <partial name="_Tablo" model="Model.Alanlar" />
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-box-seam me-1 text-success"></i>Stok durumu (en kritik 10) <span class="text-muted fw-normal small">· v_stok_durumu</span></div>
+            <div class="card-body p-2">
+                <partial name="_Tablo" model="Model.Stok" />
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-map me-1 text-primary"></i>En çok bekleyen talebi olan ilçeler <span class="text-muted fw-normal small">· v_ilce_ozet</span></div>
+            <div class="card-body p-2">
+                <partial name="_Tablo" model="Model.Ilceler" />
+            </div>
+        </div>
+    </div>
+</div>

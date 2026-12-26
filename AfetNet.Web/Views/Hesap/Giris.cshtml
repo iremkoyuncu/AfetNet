@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Giriş";
+}
+<div class="giris-zemin d-flex align-items-center justify-content-center position-fixed top-0 start-0 w-100 h-100 overflow-auto py-4">
+    <div class="card shadow-lg" style="width: 440px;">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <span class="an-logo mb-2" style="width:56px;height:56px;font-size:1.8rem"><i class="bi bi-life-preserver"></i></span>
+                <h4 class="fw-bold mb-0">AfetNet</h4>
+                <div class="text-muted small">Afet Sonrası İhtiyaç–Yardım Eşleştirme Sistemi</div>
+            </div>
+
+            @if (ViewBag.Hata is string hata)
+            {
+                <div class="alert alert-danger py-2 small"><i class="bi bi-x-octagon me-1"></i>@hata</div>
+            }
+
+            <form asp-action="Giris" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Veritabanı kullanıcısı</label>
+                    <input name="kullanici" id="kullanici" class="form-control" value="@ViewBag.KullaniciAdi" autocomplete="username" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Şifre</label>
+                    <input name="sifre" id="sifre" type="password" class="form-control" autocomplete="current-password" />
+                </div>
+                <button class="btn btn-danger w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Giriş yap</button>
+            </form>
+
+            <div class="mt-4">
+                <div class="small text-muted mb-2">
+                    <i class="bi bi-info-circle me-1"></i>Demo kullanıcıları (tıklayınca doldurulur). Her kullanıcı MySQL'e
+                    <strong>kendi hesabıyla</strong> bağlanır; neyi görebileceğine veritabanı karar verir.
+                </div>
+                <div class="list-group small">
+                    @foreach (var d in Oturum.DemoKullanicilar)
+                    {
+                        <div class="list-group-item demo-kullanici" data-k="@d.Kullanici" data-s="@d.Sifre">
+                            <div class="fw-semibold">@d.Kullanici</div>
+                            <div class="text-muted">@d.Aciklama</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.demo-kullanici').forEach(el => el.addEventListener('click', () => {
+            document.getElementById('kullanici').value = el.dataset.k;
+            document.getElementById('sifre').value = el.dataset.s;
+        }));
+    </script>
+}

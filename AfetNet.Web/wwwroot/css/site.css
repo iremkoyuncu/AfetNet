@@ -1,0 +1,102 @@
+:root {
+    --an-kirmizi: #d63a2f;
+    --an-koyu: #1f2a37;
+    --an-zemin: #f4f6f8;
+}
+
+body {
+    background: var(--an-zemin);
+    font-size: .925rem;
+}
+
+.an-nav {
+    background: var(--an-koyu);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.an-nav .nav-link.active {
+    color: #fff !important;
+    border-bottom: 2px solid var(--an-kirmizi);
+}
+
+.an-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--an-kirmizi);
+    color: #fff;
+}
+
+.card {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid #eef0f3;
+    font-weight: 600;
+    padding: .9rem 1.1rem;
+}
+
+.kpi {
+    padding: 1.1rem 1.25rem;
+}
+
+.kpi .deger {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kpi .etiket {
+    color: #6b7280;
+    font-size: .85rem;
+}
+
+.kpi .ikon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.an-table thead th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #6b7280;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom-width: 1px;
+}
+
+.an-table td {
+    white-space: nowrap;
+}
+
+.giris-zemin {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1f2a37 0%, #3b1f1f 100%);
+}
+
+.demo-kullanici {
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.demo-kullanici:hover {
+    background: #f1f3f5;
+}
+
+code.sql {
+    font-size: .78rem;
+    color: #374151;
+}

@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Yeni Talep";
+    var urunler = ViewBag.Urunler as SorguSonucu;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h4 class="fw-bold mb-3">Yeni İhtiyaç Talebi</h4>
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Yeni" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Afetzede numarası</label>
+                        <input type="number" name="afetzedeId" value="@ViewBag.AfetzedeId" min="1" class="form-control" required />
+                        <div class="form-text">Afetzedeler sayfasındaki "No" kolonu.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ürün</label>
+                        @if (urunler?.Basarili == true)
+                        {
+                            <select name="urunId" class="form-select" required>
+                                @foreach (var grup in urunler.Satirlar.GroupBy(u => u[2]?.ToString()))
+                                {
+                                    <optgroup label="@grup.Key">
+                                        @foreach (var u in grup)
+                                        {
+                                            <option value="@u[0]">@u[1] (@u[3])</option>
+                                        }
+                                    </optgroup>
+                                }
+                            </select>
+                        }
+                        else if (urunler != null)
+                        {
+                            <partial name="_Tablo" model="urunler" />
+                        }
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Miktar</label>
+                        <input type="number" name="miktar" value="1" min="1" class="form-control" required />
+                        <div class="form-text">Veritabanında <code>CHECK (miktar &gt; 0)</code> kısıtı var.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Açıklama <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                        <input name="aciklama" maxlength="255" class="form-control" placeholder="Örn. Çadırda 6 kişiyiz" />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-danger"><i class="bi bi-send me-1"></i>Talebi kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
